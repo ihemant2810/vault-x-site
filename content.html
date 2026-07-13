@@ -1,0 +1,111 @@
+<section class="sec" id="inside">
+  <p class="eyebrow">Vault opened · 4 sections decrypted</p>
+  <h2>What was behind the PIN</h2>
+  <p class="lede">Everything you're reading now arrived as ciphertext and was decrypted a few milliseconds ago, in this tab. That's the whole pitch: <strong>Vault X keeps your files that way on disk.</strong> Encrypted at rest, opened only for the session, zeroed when you lock.</p>
+
+  <div class="grid">
+    <article class="card">
+      <span class="ico">&#128274;</span>
+      <h3>Hide &amp; Lock in place</h3>
+      <p>Pull a file into the vault, or encrypt it exactly where it sits on disk. Restore rewrites the original byte-for-byte.</p>
+    </article>
+    <article class="card">
+      <span class="ico">&#128248;</span>
+      <h3>Photos, video, docs, audio</h3>
+      <p>Typed tabs with filtered pickers. Built-in image viewer with zoom, EXIF and slideshow — nothing leaves the vault to be viewed.</p>
+    </article>
+    <article class="card">
+      <span class="ico">&#128221;</span>
+      <h3>Secure notes</h3>
+      <p>An encrypted notepad in its own table. Codes, keys, the things that don't deserve a text file on the desktop.</p>
+    </article>
+    <article class="card">
+      <span class="ico">&#128373;</span>
+      <h3>Decoy vault</h3>
+      <p>A second PIN opens a second, real vault. Unlock tries both in equal time, so timing tells nobody which one you gave. <button class="linkbtn" data-relock>Try it — re-lock and enter 0000</button></p>
+    </article>
+    <article class="card">
+      <span class="ico">&#128065;</span>
+      <h3>Stealth &amp; quick-hide</h3>
+      <p>A hotkey drops the window instantly. Window title and taskbar identity can be disguised. Auto-locks on idle and on Windows session lock.</p>
+    </article>
+    <article class="card">
+      <span class="ico">&#128203;</span>
+      <h3>Audit log</h3>
+      <p>Every unlock — with the auth method and any failed attempts that preceded it — and every file operation, recorded locally.</p>
+    </article>
+  </div>
+</section>
+
+<section class="sec" id="crypto">
+  <p class="eyebrow">Layer 2 · Key hierarchy</p>
+  <h2>Your PIN is not the key</h2>
+  <p class="lede">A four-digit PIN would be a terrible encryption key. So it isn't one. Vault X uses envelope encryption: a random 256-bit data key does the actual work, and your PIN only unwraps it.</p>
+
+  <ol class="chain">
+    <li>
+      <span class="step">01</span>
+      <div>
+        <h4>PIN &rarr; KEK</h4>
+        <p><code>Argon2id(PIN, salt)</code> — memory-hard, deliberately slow, run off the UI thread. Produces a key-encryption key, never stored.</p>
+      </div>
+    </li>
+    <li>
+      <span class="step">02</span>
+      <div>
+        <h4>KEK unwraps the DEK</h4>
+        <p>The random 256-bit <strong>data-encryption key</strong> sits wrapped on disk in <code>keystore.json</code>. It is also wrapped under a 12-word recovery phrase, and optionally under a Windows-Hello-gated DPAPI key. Three doors, one key behind them.</p>
+      </div>
+    </li>
+    <li>
+      <span class="step">03</span>
+      <div>
+        <h4>HKDF splits the DEK</h4>
+        <p><code>k_db</code> keys the SQLCipher database. <code>k_blob</code> encrypts file contents and thumbnails with <strong>AES-256-GCM</strong>. Separate keys, separate blast radius.</p>
+      </div>
+    </li>
+    <li>
+      <span class="step">04</span>
+      <div>
+        <h4>Lock &rarr; zeroed</h4>
+        <p>Live keys exist in session memory only. Lock the vault — manually, by hotkey, by idle timeout, or by locking Windows — and they're wiped.</p>
+      </div>
+    </li>
+  </ol>
+
+  <p class="footnote">Changing your PIN re-wraps the DEK. It never re-encrypts your files, and it never needs to.</p>
+</section>
+
+<section class="sec" id="shots">
+  <p class="eyebrow">Layer 3 · The app</p>
+  <h2>Inside</h2>
+  <div class="shots">
+    <figure><img src="screenshots/login.png" alt="Vault X lock screen with PIN entry" loading="lazy"><figcaption>Lock screen — PIN, password, Windows Hello or recovery phrase.</figcaption></figure>
+    <figure><img src="screenshots/dashboard.png" alt="Vault X dashboard" loading="lazy"><figcaption>Dashboard — what's secured, what's recent, one click to add.</figcaption></figure>
+    <figure><img src="screenshots/notes.png" alt="Vault X secure notes" loading="lazy"><figcaption>Secure notes — encrypted, in-app, never on the filesystem.</figcaption></figure>
+    <figure><img src="screenshots/settings.png" alt="Vault X settings" loading="lazy"><figcaption>Settings — decoy vault, stealth, auto-lock, encrypted export.</figcaption></figure>
+  </div>
+</section>
+
+<section class="sec" id="facts">
+  <p class="eyebrow">Layer 4 · The receipts</p>
+  <h2>Plainly stated</h2>
+  <dl class="facts">
+    <div><dt>Network</dt><dd>None. No account, no sync, no telemetry. The one exception is opt-in and user-initiated: a Have I Been Pwned strength check that sends a 5-character SHA-1 prefix — never your password, never a file.</dd></div>
+    <div><dt>Where it lives</dt><dd><code>%LOCALAPPDATA%\Vault</code> — an encrypted SQLCipher database and encrypted blobs. That's the whole footprint.</dd></div>
+    <div><dt>Primitives</dt><dd>Argon2id · AES-256-GCM · HKDF-SHA256 · SQLCipher. Nothing home-rolled.</dd></div>
+    <div><dt>Brute force</dt><dd>Escalating lockout — 5 failures cost you 30 seconds, 10 cost you five minutes. It survives a restart.</dd></div>
+    <div><dt>If you forget the PIN</dt><dd>The 12-word recovery phrase is the only way back in. There is no reset link, because there is no server. Write it down.</dd></div>
+    <div><dt>Requires</dt><dd>Windows 10 build 19041 or later. WinUI 3 · .NET 8. 97 passing tests behind the crypto.</dd></div>
+  </dl>
+</section>
+
+<section class="sec cta" id="get">
+  <h2>Lock something up</h2>
+  <p class="lede">Vault X is a one-time install. It runs offline, it holds your key for exactly as long as you're using it, and it forgets it the moment you stop.</p>
+  <div class="cta-row">
+    <a class="btn" href="https://apps.microsoft.com/detail/9PBH9W19KRWF">Get it on the Microsoft Store</a>
+    <a class="btn ghost" href="privacy.html">Privacy policy</a>
+  </div>
+  <p class="footnote">By Hemant Suthar. The page you just unlocked used the same cipher the app does — <code>PBKDF2 &rarr; AES-256-GCM</code>, via the WebCrypto API. The PIN was printed on the door because this vault has nothing to hide. Yours won't be.</p>
+</section>

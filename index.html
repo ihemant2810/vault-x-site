@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vault X — this page is locked</title>
+<meta name="description" content="Vault X is an offline Windows app that encrypts, hides and locks your files behind a PIN or Windows Hello. Argon2id, AES-256-GCM, SQLCipher, a decoy vault, and no server anywhere.">
+<meta name="color-scheme" content="dark">
+<meta property="og:title" content="Vault X — this page is locked">
+<meta property="og:description" content="The landing page is encrypted. Enter the PIN to read it. So are your files, in the app.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236366F1'/><circle cx='16' cy='13' r='4' fill='%23fff'/><path d='M14 15h4l1 8h-6z' fill='%23fff'/></svg>">
+<style>
+  :root{
+    --bg:#07090E; --surface:#121420; --line:#1E293B;
+    --primary:#6366F1; --accent:#06B6D4;
+    --text:#F8FAFC; --dim:#94A3B8; --bad:#EF4444;
+    --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--text);font-family:var(--sans);
+    line-height:1.65;-webkit-font-smoothing:antialiased;overflow-x:hidden;
+  }
+  body.locked{overflow:hidden;height:100vh}
+  code{font-family:var(--mono);font-size:.9em;color:var(--accent);
+    background:rgba(6,182,212,.08);padding:.1em .35em;border-radius:4px}
+  a{color:var(--primary)}
+
+  /* ---------- ciphertext backdrop: the actual bytes of this page ---------- */
+  #rain{
+    position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+    font-family:var(--mono);font-size:12px;line-height:1.45;
+    color:var(--primary);opacity:.13;word-break:break-all;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 45%,transparent 30%,#000 100%);
+    transition:opacity 1.2s ease;
+  }
+  #rain pre{white-space:pre-wrap;padding:1rem;animation:drift 90s linear infinite}
+  @keyframes drift{from{transform:translateY(0)}to{transform:translateY(-50%)}}
+  body.open #rain{opacity:.04}
+
+  /* ---------- the door ---------- */
+  #gate{
+    position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:1.5rem;
+    background:radial-gradient(ellipse 60% 50% at 50% 40%,rgba(99,102,241,.10),transparent 70%),var(--bg);
+    transition:transform .9s cubic-bezier(.7,0,.2,1),opacity .7s ease .2s;
+  }
+  #gate.open{transform:translateY(-102%);opacity:0;pointer-events:none}
+  .plate{
+    width:min(980px,100%);display:grid;grid-template-columns:1.15fr .85fr;gap:3.5rem;align-items:center;
+  }
+  .mark{display:flex;align-items:center;gap:.7rem;margin-bottom:1.6rem}
+  .keyhole{
+    width:40px;height:40px;border-radius:12px;background:var(--primary);
+    display:grid;place-items:center;flex:none;
+    box-shadow:0 0 0 6px rgba(99,102,241,.12),0 0 34px rgba(99,102,241,.5);
+  }
+  .keyhole svg{width:18px;height:18px;fill:#fff}
+  .mark b{font-weight:700;letter-spacing:.34em;font-size:.82rem;text-transform:uppercase}
+  h1{font-size:clamp(2.1rem,4.6vw,3.4rem);line-height:1.08;font-weight:700;letter-spacing:-.025em}
+  h1 em{font-style:normal;color:var(--primary)}
+  .gate-copy p{color:var(--dim);margin-top:1.1rem;max-width:44ch;font-size:1.02rem}
+  .gate-copy .tiny{font-size:.82rem;margin-top:1.5rem;color:#64748B;max-width:46ch}
+
+  .pad{
+    background:linear-gradient(180deg,#161829,#0E1019);
+    border:1px solid var(--line);border-radius:20px;padding:1.6rem 1.5rem 1.4rem;
+    box-shadow:0 30px 80px -30px #000,inset 0 1px 0 rgba(255,255,255,.05);
+  }
+  .pad.shake{animation:shake .38s}
+  @keyframes shake{10%,90%{transform:translateX(-2px)}30%,70%{transform:translateX(5px)}50%{transform:translateX(-6px)}}
+  .pad-head{display:flex;justify-content:space-between;align-items:center;
+    font-size:.66rem;letter-spacing:.18em;text-transform:uppercase;color:#64748B;font-family:var(--mono)}
+  .pill{display:flex;align-items:center;gap:.4rem}
+  .pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--bad);
+    box-shadow:0 0 8px var(--bad);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{50%{opacity:.3}}
+  .dots{display:flex;gap:.85rem;justify-content:center;margin:1.5rem 0 1.3rem}
+  .dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid #334155;transition:.18s}
+  .dots i.on{background:var(--primary);border-color:var(--primary);box-shadow:0 0 14px rgba(99,102,241,.8);transform:scale(1.1)}
+  .keys{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+  .keys button{
+    font-family:var(--mono);font-size:1.15rem;color:var(--text);
+    background:#1A1D30;border:1px solid var(--line);border-radius:12px;
+    padding:.85rem 0;cursor:pointer;transition:.12s;
+  }
+  .keys button:hover{background:#232742;border-color:var(--primary)}
+  .keys button:active{transform:scale(.95);background:var(--primary)}
+  .keys button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .keys .wide{font-size:.8rem;letter-spacing:.1em}
+  .keys .go{background:var(--primary);border-color:var(--primary);font-weight:600}
+  .keys .go:hover{background:#7C7FF3}
+  .log{
+    margin-top:1.1rem;min-height:3.4rem;font-family:var(--mono);font-size:.7rem;
+    color:#64748B;line-height:1.75;
+  }
+  .log b{color:var(--accent);font-weight:400}
+  .log .err{color:var(--bad)}
+  .hint{margin-top:.9rem;font-family:var(--mono);font-size:.68rem;color:#475569;text-align:center}
+  .hint kbd{background:#1A1D30;border:1px solid var(--line);border-radius:5px;
+    padding:.1rem .3rem;color:var(--accent);font-family:var(--mono)}
+
+  /* ---------- the vault contents ---------- */
+  #top{
+    position:sticky;top:0;z-index:10;display:none;
+    backdrop-filter:blur(14px);background:rgba(7,9,14,.75);border-bottom:1px solid var(--line);
+  }
+  body.open #top{display:block}
+  #top .in{max-width:1080px;margin:0 auto;padding:.85rem 1.5rem;display:flex;
+    align-items:center;justify-content:space-between;gap:1rem}
+  #top .mark{margin:0}
+  #top .keyhole{width:28px;height:28px;border-radius:9px;box-shadow:0 0 0 4px rgba(99,102,241,.1)}
+  #top .keyhole svg{width:13px;height:13px}
+  .relock{font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;
+    color:var(--dim);background:transparent;border:1px solid var(--line);border-radius:8px;
+    padding:.5rem .9rem;cursor:pointer;transition:.15s}
+  .relock:hover{color:var(--text);border-color:var(--primary);background:rgba(99,102,241,.08)}
+
+  main{position:relative;z-index:1;max-width:1080px;margin:0 auto;padding:0 1.5rem}
+  .sec{padding:5.5rem 0;border-bottom:1px solid var(--line)}
+  .sec:last-child{border:0}
+  .eyebrow{font-family:var(--mono);font-size:.7rem;letter-spacing:.2em;text-transform:uppercase;
+    color:var(--accent);margin-bottom:.7rem}
+  .eyebrow.decoy-tag{color:#F59E0B}
+  h2{font-size:clamp(1.7rem,3.4vw,2.5rem);letter-spacing:-.02em;line-height:1.15}
+  .lede{color:var(--dim);margin-top:1rem;max-width:62ch;font-size:1.05rem}
+  .footnote{margin-top:2rem;color:#64748B;font-size:.85rem;max-width:66ch}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(268px,1fr));gap:1rem;margin-top:2.5rem}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:1.5rem;
+    transition:.2s}
+  .card:hover{border-color:var(--primary);background:#1A1D30;transform:translateY(-3px)}
+  .card .ico{font-size:1.35rem;display:block;margin-bottom:.7rem}
+  .card h3{font-size:1.02rem;margin-bottom:.4rem}
+  .card p{color:var(--dim);font-size:.92rem}
+  .linkbtn{background:none;border:0;color:var(--primary);font:inherit;font-size:.92rem;
+    cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+
+  .chain{list-style:none;margin-top:2.5rem;display:grid;gap:0}
+  .chain li{display:flex;gap:1.4rem;padding:1.5rem 0;border-top:1px solid var(--line);position:relative}
+  .chain li::after{content:"";position:absolute;left:19px;top:3.6rem;bottom:-1.5rem;width:1px;
+    background:linear-gradient(var(--primary),transparent)}
+  .chain li:last-child::after{display:none}
+  .step{font-family:var(--mono);font-size:.72rem;color:var(--primary);flex:none;
+    width:38px;height:38px;border-radius:50%;border:1px solid var(--primary);
+    display:grid;place-items:center;background:var(--bg);z-index:1}
+  .chain h4{font-size:1.02rem;margin-bottom:.3rem}
+  .chain p{color:var(--dim);font-size:.94rem;max-width:60ch}
+
+  .shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:1.2rem;margin-top:2.5rem}
+  .shots figure{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--surface)}
+  .shots img{width:100%;display:block;border-bottom:1px solid var(--line)}
+  .shots figcaption{padding:.85rem 1rem;color:var(--dim);font-size:.85rem}
+
+  .facts{margin-top:2.5rem;display:grid;gap:0}
+  .facts>div{display:grid;grid-template-columns:170px 1fr;gap:1.5rem;
+    padding:1.2rem 0;border-top:1px solid var(--line)}
+  .facts dt{font-family:var(--mono);font-size:.75rem;letter-spacing:.1em;text-transform:uppercase;color:var(--accent)}
+  .facts dd{color:var(--dim);font-size:.95rem}
+
+  .cta{text-align:center;padding-bottom:6rem}
+  .cta .lede{margin-inline:auto}
+  .cta .footnote{margin-inline:auto}
+  .cta-row{display:flex;gap:.8rem;justify-content:center;flex-wrap:wrap;margin-top:2rem}
+  .btn{display:inline-block;background:var(--primary);color:#fff;text-decoration:none;
+    font:inherit;font-weight:600;font-size:.95rem;border:1px solid var(--primary);
+    border-radius:11px;padding:.85rem 1.6rem;cursor:pointer;transition:.15s;
+    box-shadow:0 12px 34px -12px rgba(99,102,241,.8)}
+  .btn:hover{background:#7C7FF3;transform:translateY(-2px)}
+  .btn.ghost{background:transparent;color:var(--text);border-color:var(--line);box-shadow:none}
+  .btn.ghost:hover{border-color:var(--primary);background:rgba(99,102,241,.08)}
+
+  .reveal-box{border:1px solid #F59E0B;border-radius:16px;padding:2rem;
+    background:linear-gradient(180deg,rgba(245,158,11,.07),transparent)}
+
+  footer{position:relative;z-index:1;border-top:1px solid var(--line);padding:2rem 1.5rem;
+    text-align:center;color:#475569;font-size:.8rem}
+  footer a{color:#64748B}
+
+  #reveal{animation:rise .8s cubic-bezier(.2,.8,.2,1)}
+  @keyframes rise{from{opacity:0;transform:translateY(28px)}to{opacity:1;transform:none}}
+
+  @media (max-width:860px){
+    .plate{grid-template-columns:1fr;gap:2.2rem}
+    .pad{max-width:400px}
+    #gate{align-items:start;overflow-y:auto}
+    .facts>div{grid-template-columns:1fr;gap:.3rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;scroll-behavior:auto}
+  }
+</style>
+</head>
+<body class="locked">
+
+<div id="rain" aria-hidden="true"><pre></pre></div>
+
+<div id="gate">
+  <div class="plate">
+    <div class="gate-copy">
+      <div class="mark">
+        <span class="keyhole"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.4"/><path d="M10 12h4l1.4 8h-6.8z"/></svg></span>
+        <b>Vault X</b>
+      </div>
+      <h1>This page is <em>locked</em>.</h1>
+      <p>Not as a gimmick — as a demonstration. Everything below the fold is AES-256-GCM ciphertext right now. Your browser will derive a key from the PIN, and open it, or fail.</p>
+      <p>That is exactly what the app does to your files, except with a PIN nobody printed on the door.</p>
+      <p class="tiny">Demo PIN <kbd style="color:#06B6D4">4021</kbd>. There is also a decoy PIN — <kbd style="color:#F59E0B">0000</kbd> — which opens a different vault. Try both, in that order.</p>
+    </div>
+
+    <div class="pad" id="pad">
+      <div class="pad-head">
+        <span>Enter PIN</span>
+        <span class="pill" id="state">Locked</span>
+      </div>
+      <div class="dots" id="dots" role="status" aria-label="PIN digits entered">
+        <i></i><i></i><i></i><i></i>
+      </div>
+      <div class="keys" id="keys">
+        <button data-d="1">1</button><button data-d="2">2</button><button data-d="3">3</button>
+        <button data-d="4">4</button><button data-d="5">5</button><button data-d="6">6</button>
+        <button data-d="7">7</button><button data-d="8">8</button><button data-d="9">9</button>
+        <button class="wide" data-act="del" aria-label="Delete">DEL</button>
+        <button data-d="0">0</button>
+        <button class="go" data-act="go" aria-label="Unlock">&#8594;</button>
+      </div>
+      <div class="log" id="log" role="status" aria-live="polite"></div>
+      <p class="hint">or type on your keyboard &middot; <kbd>Enter</kbd> to unlock</p>
+    </div>
+  </div>
+</div>
+
+<header id="top">
+  <div class="in">
+    <div class="mark">
+      <span class="keyhole"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.4"/><path d="M10 12h4l1.4 8h-6.8z"/></svg></span>
+      <b>Vault X</b>
+    </div>
+    <button class="relock" data-relock>&#128274; Lock this page</button>
+  </div>
+</header>
+
+<main id="reveal" hidden></main>
+
+<footer>
+  <p>Vault X &middot; a local, offline vault for Windows &middot; by Hemant Suthar<br>
+  <a href="privacy.html">Privacy policy</a> &middot; No account. No server. No telemetry.</p>
+</footer>
+
+<noscript>
+  <div style="max-width:640px;margin:3rem auto;padding:0 1.5rem">
+    <h2>Vault X</h2>
+    <p style="color:#94A3B8;margin-top:1rem">This page decrypts itself with JavaScript (WebCrypto), so with JS off there is
+    genuinely nothing to show — the content is ciphertext. Vault X is an offline Windows app that encrypts and hides your
+    files and notes behind a PIN or Windows Hello: envelope encryption with Argon2id, AES-256-GCM, SQLCipher, a decoy
+    vault and no network.</p>
+    <p style="margin-top:1rem"><a href="https://apps.microsoft.com/detail/9PBH9W19KRWF">Get it on the Microsoft Store</a>
+    &middot; <a href="privacy.html">Privacy policy</a></p>
+  </div>
+</noscript>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const pad = $('#pad'), log = $('#log'), dots = $('#dots').children, state = $('#state');
+let pin = '', busy = false, fails = 0, lockedUntil = 0;
+
+// Fetched once so the backdrop is the page's own real ciphertext, not decoration.
+const blobs = {};
+const load = (n) => fetch(n).then(r => r.json()).then(j => (blobs[n] = j));
+Promise.all([load('vault.enc'), load('decoy.enc')]).then(() => {
+  $('#rain pre').textContent = (blobs['vault.enc'].ct.repeat(2)).slice(0, 12000);
+});
+
+const b64 = (s) => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+
+async function open(blob, secret) {
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), 'PBKDF2', false, ['deriveKey']);
+  const key = await crypto.subtle.deriveKey(
+    { name: 'PBKDF2', salt: b64(blob.salt), iterations: blob.iter, hash: 'SHA-256' },
+    base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(blob.iv) }, key, b64(blob.ct));
+  return new TextDecoder().decode(pt);
+}
+
+const say = (html) => { log.innerHTML = html; };
+const paint = () => [...dots].forEach((d, i) => d.classList.toggle('on', i < pin.length));
+
+function press(d) {
+  if (busy || pin.length >= 4 || Date.now() < lockedUntil) return;
+  pin += d; paint();
+  if (pin.length === 4) unlock();
+}
+
+async function unlock() {
+  if (busy || !blobs['vault.enc']) return;
+  busy = true; state.textContent = 'Deriving';
+  say('&gt; deriving key &middot; PBKDF2-SHA256 &middot; 200,000 iterations&hellip;');
+  const t0 = performance.now();
+
+  // Try the real vault, then the decoy — both, always, so the wait is the same either way.
+  const [real, decoy] = await Promise.all([
+    open(blobs['vault.enc'], pin).catch(() => null),
+    open(blobs['decoy.enc'], pin).catch(() => null),
+  ]);
+  const ms = Math.round(performance.now() - t0);
+  const html = real || decoy;
+
+  if (!html) {
+    fails++; busy = false; pin = ''; paint();
+    pad.classList.remove('shake'); void pad.offsetWidth; pad.classList.add('shake');
+    state.textContent = 'Denied';
+    if (fails >= 5) {
+      lockedUntil = Date.now() + 5000;
+      say(`&gt; key derived in <b>${ms} ms</b><br>&gt; <span class="err">GCM tag mismatch &mdash; wrong PIN</span><br>&gt; <span class="err">5 failures &mdash; locked out for 5 s</span>`);
+      setTimeout(() => { say('&gt; ready'); state.textContent = 'Locked'; }, 5000);
+    } else {
+      say(`&gt; key derived in <b>${ms} ms</b><br>&gt; <span class="err">GCM tag mismatch &mdash; wrong PIN</span><br>&gt; the ciphertext never even decoded`);
+    }
+    return;
+  }
+
+  state.textContent = decoy && !real ? 'Decoy' : 'Open';
+  say(`&gt; key derived in <b>${ms} ms</b><br>&gt; AES-256-GCM &middot; tag verified<br>&gt; <b>${decoy && !real ? 'decoy vault opened' : 'vault opened'}</b>`);
+  setTimeout(() => reveal(html), 420);
+}
+
+function reveal(html) {
+  const main = $('#reveal');
+  main.innerHTML = html;
+  main.hidden = false;
+  main.querySelectorAll('[data-relock]').forEach(b => b.onclick = relock);
+  document.body.classList.remove('locked');
+  document.body.classList.add('open');
+  $('#gate').classList.add('open');
+  busy = false;
+}
+
+function relock() {
+  const main = $('#reveal');
+  document.body.classList.add('locked');
+  document.body.classList.remove('open');
+  $('#gate').classList.remove('open');
+  window.scrollTo(0, 0);
+  main.hidden = true; main.innerHTML = '';
+  pin = ''; fails = 0; busy = false; paint();
+  state.textContent = 'Locked';
+  say('&gt; keys zeroed &middot; vault re-locked');
+}
+
+document.querySelectorAll('[data-relock]').forEach(b => b.onclick = relock);
+$('#keys').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.d) press(b.dataset.d);
+  else if (b.dataset.act === 'del') { pin = pin.slice(0, -1); paint(); }
+  else if (pin.length === 4) unlock();
+};
+addEventListener('keydown', (e) => {
+  if (document.body.classList.contains('open')) return;
+  if (/^[0-9]$/.test(e.key)) press(e.key);
+  else if (e.key === 'Backspace') { pin = pin.slice(0, -1); paint(); }
+  else if (e.key === 'Enter' && pin.length === 4) unlock();
+});
+</script>
+</body>
+</html>

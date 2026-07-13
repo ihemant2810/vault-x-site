@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — Vault X</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      line-height: 1.7;
+      color: #1a1a2e;
+      background: #f8f9fa;
+      padding: 2rem 1rem;
+    }
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      background: #fff;
+      border-radius: 12px;
+      padding: 2.5rem 2rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    h1 {
+      font-size: 1.75rem;
+      margin-bottom: 0.25rem;
+      color: #16213e;
+    }
+    .subtitle {
+      color: #666;
+      font-size: 0.875rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 1rem;
+    }
+    h2 {
+      font-size: 1.125rem;
+      margin: 1.5rem 0 0.5rem;
+      color: #16213e;
+    }
+    p, li { color: #333; margin-bottom: 0.5rem; }
+    ul { padding-left: 1.25rem; margin-bottom: 0.75rem; }
+    li { margin-bottom: 0.25rem; }
+    strong { color: #1a1a2e; }
+    .highlight {
+      background: #f0f7ff;
+      border-left: 3px solid #2563eb;
+      padding: 0.75rem 1rem;
+      border-radius: 0 6px 6px 0;
+      margin: 1rem 0;
+      font-size: 0.9rem;
+    }
+    .footer {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid #eee;
+      font-size: 0.8rem;
+      color: #888;
+    }
+    @media (max-width: 500px) {
+      .container { padding: 1.5rem 1rem; }
+      h1 { font-size: 1.4rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Privacy Policy</h1>
+    <p class="subtitle">Last updated: July 7, 2026 &middot; Vault X by Hemant Suthar</p>
+
+    <p>
+      Vault X ("the App") is a local-first encrypted file and note vault for Windows.
+      Protecting your privacy is the App's core purpose. This policy explains what data
+      the App does — and does not — collect.
+    </p>
+
+    <h2>1. No Data Collection</h2>
+    <p>
+      <strong>Vault X does not collect, store, or transmit any personal data.</strong>
+      The App runs entirely offline on your device. There are no accounts, no sign-ups,
+      no telemetry, no analytics SDKs, no crash reporters, and no third-party tracking
+      of any kind.
+    </p>
+    <p>
+      All files, photos, notes, and metadata you store in the App are encrypted with
+      AES-256-GCM and remain on your local machine. They are never sent over the
+      network. To hide, lock, and restore files at the locations you choose (for example
+      a document on any drive), the App requests broad file-system access; it uses this
+      only to act on the specific files and folders you select, and never scans, reads,
+      or transmits your files in the background.
+    </p>
+
+    <h2>2. Encryption</h2>
+    <p>
+      Vault X uses envelope encryption with the following layers:
+    </p>
+    <ul>
+      <li>Your PIN or password derives a Key-Encryption Key (KEK) via <strong>Argon2id</strong> (a memory-hard key derivation function).</li>
+      <li>The KEK wraps a random 256-bit Data Encryption Key (DEK).</li>
+      <li>The DEK derives sub-keys via <strong>HKDF</strong> for the SQLCipher database and individual file blobs.</li>
+      <li>All file content is encrypted with <strong>AES-256-GCM</strong> with unique nonces and authenticated additional data.</li>
+      <li>Keys are held in memory only while the vault is unlocked and are zeroed on lock or app exit.</li>
+    </ul>
+    <p>
+      Your PIN, password, and recovery phrase are never stored on disk in plaintext.
+      Only wrapped (encrypted) key material is persisted.
+    </p>
+
+    <h2>3. Network Access</h2>
+    <p>
+      The App can make <strong>one optional network request</strong>:
+    </p>
+    <ul>
+      <li>
+        <strong>Have I Been Pwned (HIBP) breach check</strong> — During setup, you may
+        optionally check whether your chosen PIN or password has appeared in known data
+        breaches. This uses the <strong>k-anonymity API</strong>: only the first 5
+        characters of a SHA-1 hash are sent to the HIBP server. Your full PIN, password,
+        or any file data is never transmitted. This check is entirely opt-in and never
+        runs automatically.
+      </li>
+    </ul>
+    <p>
+      No other network requests are made. The App requires no internet connection to
+      function.
+    </p>
+
+    <h2>4. Windows Hello</h2>
+    <p>
+      If you enable Windows Hello (fingerprint, facial recognition, or Windows Hello PIN),
+      the App stores an opaque encrypted blob on disk that can only be decrypted by your
+      device's Trusted Platform Module (TPM) after a successful Hello gesture. This blob
+      contains the wrapped Data Encryption Key — never your PIN or recovery phrase.
+      Windows Hello biometric data never leaves your device and is managed entirely by
+      Windows.
+    </p>
+
+    <h2>5. Local Storage</h2>
+    <p>
+      The App stores data only in the following locations under
+      <code>%LOCALAPPDATA%\Vault\</code>:
+    </p>
+    <ul>
+      <li><strong>vault.db / vault_decoy.db</strong> — SQLCipher-encrypted databases</li>
+      <li><strong>keystore.json</strong> — Wrapped (encrypted) key material</li>
+      <li><strong>settings.json</strong> — App preferences (theme, lock timeout, stealth mode settings)</li>
+      <li><strong>store/</strong> — Encrypted blob files for large vaulted items</li>
+      <li><strong>logs/</strong> — Crash logs (no personal data — paths are redacted before writing)</li>
+    </ul>
+    <p>
+      All stored data is encrypted at rest with keys derived from your PIN or recovery
+      phrase. No unencrypted file content is ever written to disk.
+    </p>
+
+    <h2>6. Third-Party Services</h2>
+    <p>
+      The App uses no third-party analytics, advertising, crash reporting, or tracking
+      services. The only external service ever contacted is the Have I Been Pwned API
+      (described in Section 3), and only with your explicit, opt-in action.
+    </p>
+
+    <h2>7. Data Deletion</h2>
+    <p>
+      You are always in control of your data and can erase it completely:
+    </p>
+    <ul>
+      <li><strong>In the app:</strong> Settings → Danger Zone → "Erase all data" permanently deletes your keystore, databases, encrypted files, notes, settings, and logs.</li>
+      <li><strong>Manually:</strong> delete the <code>%LOCALAPPDATA%\Vault\</code> folder to erase everything immediately.</li>
+      <li><strong>On uninstall:</strong> if you installed the standalone (non-Store) build, uninstalling asks whether to also erase your vault data — it is kept by default so you can reinstall and unlock again. The Microsoft Store build does not remove this data automatically, so use the in-app "Erase all data" option (or delete the folder) if you want it gone.</li>
+    </ul>
+
+    <h2>8. Children's Privacy</h2>
+    <p>
+      The App is not directed at children under the age of 13. It does not collect any
+      personal information from any user, including children.
+    </p>
+
+    <h2>9. Changes to This Policy</h2>
+    <p>
+      If this policy changes in the future, the "Last updated" date at the top will be
+      revised. Since the App does not collect data and cannot notify users of changes,
+      you are encouraged to review this page periodically.
+    </p>
+
+    <h2>10. Contact</h2>
+    <p>
+      If you have questions about this privacy policy or the App's data practices,
+      please contact:
+    </p>
+    <p>
+      <strong>Hemant Suthar</strong><br />
+      Email: hemantsuthar2810@gmail.com<br />
+      Microsoft Store Publisher: Hemant Suthar
+    </p>
+
+    <div class="highlight">
+      <strong>In short:</strong> Vault X is a local, offline, encrypted vault.
+      It collects nothing. Your files stay your files. Your secrets stay your secrets.
+    </div>
+
+    <div class="footer">
+      Hemant Suthar &middot; Mumbai, India
+    </div>
+  </div>
+</body>
+</html>
