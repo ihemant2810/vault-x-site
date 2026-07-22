@@ -3,17 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy — Vault X</title>
+  <title>Privacy Policy, Vault X</title>
   <meta name="description" content="Vault X collects nothing. No accounts, no telemetry, no server. What the app stores, where, and under which keys." />
   <meta name="color-scheme" content="dark" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23C9A227'/><circle cx='16' cy='13' r='4' fill='%23fff'/><path d='M14 15h4l1 8h-6z' fill='%23fff'/></svg>" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%23C9A227'/><circle cx='16' cy='13' r='4' fill='%23fff'/><path d='M14 15h4l1 8h-6z' fill='%23fff'/></svg>" />
   <style>
     :root{
-      --bg:#07090E; --surface:#121420; --line:#1E293B;
+      --bg:#070809; --surface:#0C0E10; --line:#1E2226;
       --primary:#C9A227; --accent:#4ADE80;
-      --text:#F8FAFC; --dim:#94A3B8;
-      --mono:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
-      --sans:"Segoe UI",system-ui,-apple-system,sans-serif;
+      --text:#E9EBED; --dim:#9AA1AA;
+      --mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+      --sans:"Inter","Segoe UI",system-ui,sans-serif;
     }
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -29,7 +30,7 @@
     header {
       position: sticky; top: 0; z-index: 5;
       backdrop-filter: blur(14px);
-      background: rgba(7,9,14,.75);
+      background: rgba(7,8,9,.75);
       border-bottom: 1px solid var(--line);
     }
     header .in {
@@ -38,16 +39,16 @@
     }
     .mark { display: flex; align-items: center; gap: .7rem; }
     .keyhole {
-      width: 28px; height: 28px; border-radius: 9px; background: var(--primary);
+      width:28px;height:28px;border-radius:3px;background:transparent;border:1px solid var(--primary);
       display: grid; place-items: center; flex: none;
-      box-shadow: 0 0 0 4px rgba(201,162,39,.1), 0 0 24px rgba(201,162,39,.45);
+      
     }
-    .keyhole svg { width: 13px; height: 13px; fill: #fff; }
+    .keyhole svg { width:13px; height:13px; fill:var(--primary); }
     .mark b { font-weight: 700; letter-spacing: .34em; font-size: .82rem; text-transform: uppercase; }
     .back {
       font-family: var(--mono); font-size: .7rem; letter-spacing: .12em; text-transform: uppercase;
       color: var(--dim); text-decoration: none;
-      border: 1px solid var(--line); border-radius: 8px; padding: .5rem .9rem; transition: .15s;
+      border: 1px solid var(--line); border-radius:3px; padding: .5rem .9rem; transition: .15s;
     }
     .back:hover { color: var(--text); border-color: var(--primary); background: rgba(201,162,39,.08); }
 
@@ -58,7 +59,7 @@
     }
     h1 { font-size: clamp(1.9rem,4vw,2.6rem); letter-spacing: -.025em; line-height: 1.1; }
     .subtitle {
-      color: #64748B; font-family: var(--mono); font-size: .78rem;
+      color: #5D656E; font-family: var(--mono); font-size: .78rem;
       margin-top: .8rem; padding-bottom: 2rem; border-bottom: 1px solid var(--line);
     }
     .intro { color: var(--dim); font-size: 1.05rem; margin: 2rem 0; }
@@ -73,20 +74,20 @@
     strong { color: var(--text); font-weight: 600; }
     code {
       font-family: var(--mono); font-size: .88em; color: var(--accent);
-      background: rgba(74,222,128,.08); padding: .1em .4em; border-radius: 4px;
+      background: rgba(74,222,128,.08); padding: .1em .4em; border-radius:3px;
     }
     a { color: var(--primary); }
     .highlight {
       background: linear-gradient(180deg, rgba(201,162,39,.09), transparent);
-      border: 1px solid var(--primary); border-radius: 14px;
+      border: 1px solid var(--primary); border-radius:3px;
       padding: 1.4rem 1.5rem; margin: 3rem 0 0; font-size: .96rem;
     }
     .highlight strong { display: block; margin-bottom: .3rem; }
     .footer {
       margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line);
-      font-size: .8rem; color: #475569; text-align: center;
+      font-size: .8rem; color: #3C424A; text-align: center;
     }
-    .footer a { color: #64748B; }
+    .footer a { color: #5D656E; }
     @media (max-width: 500px) { .container { padding: 2.5rem 1.25rem 2rem; } }
     @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
   </style>
@@ -110,7 +111,7 @@
     <p class="intro">
       Vault X ("the App") is a local-first encrypted file and note vault for Windows.
       Protecting your privacy is the App's core purpose. This policy explains what data
-      the App does — and does not — collect.
+      the App does, and does not, collect.
     </p>
 
     <h2>1. No Data Collection</h2>
@@ -151,7 +152,7 @@
     </p>
     <ul>
       <li>
-        <strong>Have I Been Pwned (HIBP) breach check</strong> — During setup, you may
+        <strong>Have I Been Pwned (HIBP) breach check</strong>, During setup, you may
         optionally check whether your chosen PIN or password has appeared in known data
         breaches. This uses the <strong>k-anonymity API</strong>: only the first 5
         characters of a SHA-1 hash are sent to the HIBP server. Your full PIN, password,
@@ -169,7 +170,7 @@
       If you enable Windows Hello (fingerprint, facial recognition, or Windows Hello PIN),
       the App stores an opaque encrypted blob on disk that can only be decrypted by your
       device's Trusted Platform Module (TPM) after a successful Hello gesture. This blob
-      contains the wrapped Data Encryption Key — never your PIN or recovery phrase.
+      contains the wrapped Data Encryption Key, never your PIN or recovery phrase.
       Windows Hello biometric data never leaves your device and is managed entirely by
       Windows.
     </p>
@@ -180,11 +181,11 @@
       <code>%LOCALAPPDATA%\Vault\</code>:
     </p>
     <ul>
-      <li><strong>vault.db / vault_decoy.db</strong> — SQLCipher-encrypted databases</li>
-      <li><strong>keystore.json</strong> — Wrapped (encrypted) key material</li>
-      <li><strong>settings.json</strong> — App preferences (theme, lock timeout, stealth mode settings)</li>
-      <li><strong>store/</strong> — Encrypted blob files for large vaulted items</li>
-      <li><strong>logs/</strong> — Crash logs (no personal data — paths are redacted before writing)</li>
+      <li><strong>vault.db / vault_decoy.db</strong>, SQLCipher-encrypted databases</li>
+      <li><strong>keystore.json</strong>, Wrapped (encrypted) key material</li>
+      <li><strong>settings.json</strong>, App preferences (theme, lock timeout, stealth mode settings)</li>
+      <li><strong>store/</strong>, Encrypted blob files for large vaulted items</li>
+      <li><strong>logs/</strong>, Crash logs (no personal data, paths are redacted before writing)</li>
     </ul>
     <p>
       All stored data is encrypted at rest with keys derived from your PIN or recovery
@@ -205,7 +206,7 @@
     <ul>
       <li><strong>In the app:</strong> Settings → Danger Zone → "Erase all data" permanently deletes your keystore, databases, encrypted files, notes, settings, and logs.</li>
       <li><strong>Manually:</strong> delete the <code>%LOCALAPPDATA%\Vault\</code> folder to erase everything immediately.</li>
-      <li><strong>On uninstall:</strong> if you installed the standalone (non-Store) build, uninstalling asks whether to also erase your vault data — it is kept by default so you can reinstall and unlock again. The Microsoft Store build does not remove this data automatically, so use the in-app "Erase all data" option (or delete the folder) if you want it gone.</li>
+      <li><strong>On uninstall:</strong> if you installed the standalone (non-Store) build, uninstalling asks whether to also erase your vault data, it is kept by default so you can reinstall and unlock again. The Microsoft Store build does not remove this data automatically, so use the in-app "Erase all data" option (or delete the folder) if you want it gone.</li>
     </ul>
 
     <h2>8. Children's Privacy</h2>

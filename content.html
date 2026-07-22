@@ -5,34 +5,34 @@
 
   <div class="grid">
     <article class="card">
-      <span class="ico">&#128274;</span>
+      <span class="ico">01</span>
       <h3>Hide &amp; Lock in place</h3>
       <p>Pull a file into the vault, or encrypt it exactly where it sits on disk. Restore rewrites the original byte-for-byte.</p>
     </article>
     <article class="card">
-      <span class="ico">&#128248;</span>
+      <span class="ico">02</span>
       <h3>Photos, video, docs, audio</h3>
-      <p>Typed tabs with filtered pickers. Built-in image viewer with zoom, EXIF and slideshow — nothing leaves the vault to be viewed.</p>
+      <p>Typed tabs with filtered pickers. Built-in image viewer with zoom, EXIF and slideshow. Nothing leaves the vault to be viewed.</p>
     </article>
     <article class="card">
-      <span class="ico">&#128221;</span>
+      <span class="ico">03</span>
       <h3>Secure notes</h3>
       <p>An encrypted notepad in its own table. Codes, keys, the things that don't deserve a text file on the desktop.</p>
     </article>
     <article class="card">
-      <span class="ico">&#128373;</span>
+      <span class="ico">04</span>
       <h3>Decoy vault</h3>
-      <p>A second PIN opens a second, real vault. Unlock tries both in equal time, so timing tells nobody which one you gave. <button class="linkbtn" data-relock>Try it — re-lock and enter 0000</button></p>
+      <p>A second PIN opens a second, real vault. Unlock tries both in equal time, so timing tells nobody which one you gave. <button class="linkbtn" data-relock>Try it: re-lock and enter 0000</button></p>
     </article>
     <article class="card">
-      <span class="ico">&#128065;</span>
+      <span class="ico">05</span>
       <h3>Stealth &amp; quick-hide</h3>
       <p>A hotkey drops the window instantly. Window title and taskbar identity can be disguised. Auto-locks on idle and on Windows session lock.</p>
     </article>
     <article class="card">
-      <span class="ico">&#128203;</span>
+      <span class="ico">06</span>
       <h3>Audit log</h3>
-      <p>Every unlock — with the auth method and any failed attempts that preceded it — and every file operation, recorded locally.</p>
+      <p>Every unlock, with the auth method and any failed attempts that preceded it, plus every file operation. Recorded locally.</p>
     </article>
   </div>
 </section>
@@ -47,7 +47,7 @@
       <span class="step">01</span>
       <div>
         <h4>PIN &rarr; KEK</h4>
-        <p><code>Argon2id(PIN, salt)</code> — memory-hard, deliberately slow, run off the UI thread. Produces a key-encryption key, never stored.</p>
+        <p><code>Argon2id(PIN, salt)</code> is memory-hard, deliberately slow, and runs off the UI thread. Produces a key-encryption key, never stored.</p>
       </div>
     </li>
     <li>
@@ -68,7 +68,7 @@
       <span class="step">04</span>
       <div>
         <h4>Lock &rarr; zeroed</h4>
-        <p>Live keys exist in session memory only. Lock the vault — manually, by hotkey, by idle timeout, or by locking Windows — and they're wiped.</p>
+        <p>Live keys exist in session memory only. Lock the vault manually, by hotkey, by idle timeout, or by locking Windows, and they are wiped.</p>
       </div>
     </li>
   </ol>
@@ -83,7 +83,7 @@
     <figure><img src="screenshots/login.png" alt="Vault X lock screen: a brass keyhole bezel and a SEALED indicator above the PIN field" loading="lazy"><figcaption>Sealed. PIN, password, Windows Hello, or the recovery phrase.</figcaption></figure>
     <figure><img src="screenshots/dashboard.png" alt="Vault X dashboard showing readouts for items sealed, bytes encrypted and last unlock" loading="lazy"><figcaption>The readouts: what's sealed, how much is encrypted, when it last opened.</figcaption></figure>
     <figure><img src="screenshots/files.png" alt="Vault X file manifest with encrypted thumbnails and stamped type codes" loading="lazy"><figcaption>The manifest. Every item stamped with its type, its size, its state.</figcaption></figure>
-    <figure><img src="screenshots/settings.png" alt="Vault X settings showing the decoy vault, stealth mode and auto-lock controls" loading="lazy"><figcaption>Decoy vault, stealth, auto-lock, encrypted export — under one plate.</figcaption></figure>
+    <figure><img src="screenshots/settings.png" alt="Vault X settings showing the decoy vault, stealth mode and auto-lock controls" loading="lazy"><figcaption>Decoy vault, stealth, auto-lock, encrypted export, all under one plate.</figcaption></figure>
   </div>
 </section>
 
@@ -91,10 +91,10 @@
   <p class="eyebrow">Layer 4 · The receipts</p>
   <h2>Plainly stated</h2>
   <dl class="facts">
-    <div><dt>Network</dt><dd>None. No account, no sync, no telemetry. The one exception is opt-in and user-initiated: a Have I Been Pwned strength check that sends a 5-character SHA-1 prefix — never your password, never a file.</dd></div>
-    <div><dt>Where it lives</dt><dd><code>%LOCALAPPDATA%\Vault</code> — an encrypted SQLCipher database and encrypted blobs. That's the whole footprint.</dd></div>
+    <div><dt>Network</dt><dd>None. No account, no sync, no telemetry. The one exception is opt-in and user-initiated: a Have I Been Pwned strength check that sends a 5-character SHA-1 prefix. Never your password, never a file.</dd></div>
+    <div><dt>Where it lives</dt><dd><code>%LOCALAPPDATA%\Vault</code> holds an encrypted SQLCipher database and encrypted blobs. That's the whole footprint.</dd></div>
     <div><dt>Primitives</dt><dd>Argon2id · AES-256-GCM · HKDF-SHA256 · SQLCipher. Nothing home-rolled.</dd></div>
-    <div><dt>Brute force</dt><dd>Escalating lockout — 5 failures cost you 30 seconds, 10 cost you five minutes. It survives a restart.</dd></div>
+    <div><dt>Brute force</dt><dd>Escalating lockout. 5 failures cost you 30 seconds, 10 cost you five minutes. It survives a restart.</dd></div>
     <div><dt>If you forget the PIN</dt><dd>The 12-word recovery phrase is the only way back in. There is no reset link, because there is no server. Write it down.</dd></div>
     <div><dt>Requires</dt><dd>Windows 10 build 19041 or later. WinUI 3 · .NET 8. 97 passing tests behind the crypto.</dd></div>
   </dl>
@@ -107,5 +107,5 @@
     <a class="btn" href="https://apps.microsoft.com/detail/9PBH9W19KRWF">Get it on the Microsoft Store</a>
     <a class="btn ghost" href="privacy.html">Privacy policy</a>
   </div>
-  <p class="footnote">By Hemant Suthar. The page you just unlocked used the same cipher the app does — <code>PBKDF2 &rarr; AES-256-GCM</code>, via the WebCrypto API. The PIN was printed on the door because this vault has nothing to hide. Yours won't be.</p>
+  <p class="footnote">By Hemant Suthar. The page you just unlocked used the same cipher the app does: <code>PBKDF2 &rarr; AES-256-GCM</code>, via the WebCrypto API. The PIN was printed on the door because this vault has nothing to hide. Yours won't be.</p>
 </section>
